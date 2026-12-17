@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-
 :root {
   --green-dark: #123b36;
   --green: #167c72;
@@ -49,7 +47,6 @@ img, svg, canvas {
 }
 
 /* SIDEBAR */
-
 .sidebar {
   width: 250px;
   height: 100vh;
@@ -97,7 +94,7 @@ img, svg, canvas {
   background: #e9b949;
   color: #123b36;
   border-radius: 12px;
-  font: 800 18px Manrope;
+  font: 800 18px Manrope, sans-serif;
 }
 
 .brand-mark span {
@@ -111,7 +108,7 @@ img, svg, canvas {
 }
 
 .brand-copy strong {
-  font: 800 18px Manrope;
+  font: 800 18px Manrope, sans-serif;
 }
 
 .brand-copy small {
@@ -192,7 +189,7 @@ img, svg, canvas {
 
 .sidebar-note strong {
   display: block;
-  font: 700 12px/1.5 Manrope;
+  font: 700 12px/1.5 Manrope, sans-serif;
 }
 
 .sidebar-note p {
@@ -248,7 +245,6 @@ img, svg, canvas {
 }
 
 /* MAIN AREA */
-
 .main-area {
   margin-left: 250px;
   min-height: 100vh;
@@ -323,7 +319,6 @@ img, svg, canvas {
 }
 
 /* PAGE */
-
 .page {
   display: none;
   animation: fadeIn .25s ease;
@@ -451,7 +446,6 @@ h1 em {
 }
 
 /* STAT CARDS */
-
 .quick-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -508,7 +502,7 @@ h1 em {
 .stat-card > strong {
   display: block;
   margin: 15px 0 7px;
-  font: 800 27px Manrope;
+  font: 800 27px Manrope, sans-serif;
   color: var(--text);
 }
 
@@ -522,7 +516,6 @@ h1 em {
 }
 
 /* PANELS */
-
 .content-grid {
   display: grid;
   grid-template-columns: 1.15fr .85fr;
@@ -567,7 +560,6 @@ h1 em {
 }
 
 /* DONUT CHART */
-
 .gender-chart-wrap {
   display: flex;
   align-items: center;
@@ -602,7 +594,7 @@ h1 em {
 
 .donut-center strong {
   display: block;
-  font: 800 20px Manrope;
+  font: 800 20px Manrope, sans-serif;
 }
 
 .donut-center small {
@@ -654,7 +646,6 @@ h1 em {
 }
 
 /* LEVEL BARS */
-
 .level-bars {
   margin-top: 24px;
 }
@@ -704,7 +695,6 @@ h1 em {
 }
 
 /* FEATURE CARDS */
-
 .section-heading {
   display: flex;
   justify-content: space-between;
@@ -746,7 +736,7 @@ h1 em {
 
 .feature-card strong {
   display: block;
-  font: 800 13px Manrope;
+  font: 800 13px Manrope, sans-serif;
 }
 
 .feature-card p {
@@ -773,7 +763,6 @@ h1 em {
 }
 
 /* PAGE HEADINGS */
-
 .page-heading {
   display: flex;
   justify-content: space-between;
@@ -833,7 +822,6 @@ h1 em {
 }
 
 /* DASHBOARD */
-
 .compact-stats {
   margin-bottom: 18px;
 }
@@ -898,7 +886,7 @@ h1 em {
 }
 
 .accreditation-number strong {
-  font: 800 27px Manrope;
+  font: 800 27px Manrope, sans-serif;
 }
 
 .accreditation-number span {
@@ -966,7 +954,6 @@ h1 em {
 }
 
 /* DIRECTORY */
-
 .directory-panel {
   padding: 20px;
 }
@@ -1130,7 +1117,6 @@ td small {
 }
 
 /* REPORT */
-
 .report-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1202,7 +1188,6 @@ td small {
 }
 
 /* CONTACT & GUEST MODE */
-
 .contact-grid {
   grid-template-columns: .9fr 1.1fr;
 }
@@ -1336,7 +1321,6 @@ td small {
 }
 
 /* FOOTER */
-
 .main-footer {
   display: flex;
   justify-content: space-between;
@@ -1349,7 +1333,6 @@ td small {
 }
 
 /* MODAL */
-
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1428,7 +1411,7 @@ td small {
 }
 
 .modal-stats b {
-  font: 800 20px Manrope;
+  font: 800 20px Manrope, sans-serif;
   margin-top: 7px;
 }
 
@@ -1454,7 +1437,6 @@ td small {
 }
 
 /* COMPANY PROFILE */
-
 .company-cover {
   position: relative;
   overflow: hidden;
@@ -1556,7 +1538,7 @@ td small {
 }
 
 .company-logo-circle strong {
-  font: 800 54px Manrope;
+  font: 800 54px Manrope, sans-serif;
   letter-spacing: -7px;
 }
 
@@ -1608,7 +1590,7 @@ td small {
 .company-identity h2,
 .company-about h2,
 .company-section-heading h2 {
-  font: 800 25px Manrope;
+  font: 800 25px Manrope, sans-serif;
   margin: 10px 0 14px;
 }
 
@@ -1685,7 +1667,7 @@ td small {
 }
 
 .about-visual-card strong {
-  font: 800 20px Manrope;
+  font: 800 20px Manrope, sans-serif;
   color: #123b36;
 }
 
@@ -1757,7 +1739,7 @@ td small {
 }
 
 .company-vision-card h3 {
-  font: 800 19px/1.5 Manrope;
+  font: 800 19px/1.5 Manrope, sans-serif;
   margin: 0 0 12px;
 }
 
@@ -1810,7 +1792,7 @@ td small {
 }
 
 .company-service-card h3 {
-  font: 800 13px Manrope;
+  font: 800 13px Manrope, sans-serif;
 }
 
 .company-service-card p {
@@ -1841,7 +1823,7 @@ td small {
 }
 
 .company-values strong {
-  font: 800 13px Manrope;
+  font: 800 13px Manrope, sans-serif;
 }
 
 .company-values p {
@@ -1862,7 +1844,7 @@ td small {
 }
 
 .company-data-banner h2 {
-  font: 800 21px Manrope;
+  font: 800 21px Manrope, sans-serif;
   color: #123b36;
   margin: 8px 0;
 }
@@ -1884,7 +1866,7 @@ td small {
 }
 
 .company-data-numbers strong {
-  font: 800 25px Manrope;
+  font: 800 25px Manrope, sans-serif;
   color: #167c72;
 }
 
@@ -1901,7 +1883,7 @@ td small {
 .company-closing h2 {
   max-width: 620px;
   margin: 12px auto;
-  font: 800 27px/1.4 Manrope;
+  font: 800 27px/1.4 Manrope, sans-serif;
 }
 
 .company-closing p {
@@ -1922,7 +1904,6 @@ td small {
 }
 
 /* DARK MODE */
-
 body.dark {
   --bg: #101c19;
   --surface: #192923;
@@ -1972,7 +1953,6 @@ body.dark .about-visual-card {
 }
 
 /* RESPONSIVE */
-
 @media (max-width: 1100px) {
   .main-area {
     padding-left: 22px;
