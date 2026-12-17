@@ -221,7 +221,6 @@ function $(selector, root = document) {
   try {
     return root.querySelector(selector);
   } catch (err) {
-    console.warn("Selector tidak valid:", selector, err);
     return null;
   }
 }
@@ -231,27 +230,18 @@ function $$(selector, root = document) {
   try {
     return Array.from(root.querySelectorAll(selector));
   } catch (err) {
-    console.warn("Selector list tidak valid:", selector, err);
     return [];
   }
 }
 
-function on(target, eventName, handler, options) {
-  const el = typeof target === "string" ? $(target) : target;
-  if (!el || typeof handler !== "function") return;
-  el.addEventListener(eventName, handler, options);
-}
-
 function setText(target, value) {
   const el = typeof target === "string" ? $(target) : target;
-  if (!el) return;
-  el.textContent = value ?? "";
+  if (el) el.textContent = value ?? "";
 }
 
 function setHtml(target, value) {
   const el = typeof target === "string" ? $(target) : target;
-  if (!el) return;
-  el.innerHTML = value ?? "";
+  if (el) el.innerHTML = value ?? "";
 }
 
 const toNum = val => {
@@ -307,11 +297,26 @@ function renderPenyusun() {
 }
 
 // ======================================
-// NAVIGASI HALAMAN
+// NAVIGASI HALAMAN & NAVBAR (EVENT DELEGATION)
 // ======================================
+
+const JUDUL_HALAMAN = {
+  beranda: "Beranda",
+  profil: "Profil Platform",
+  dashboard: "Dashboard Statistik",
+  sekolah: "Data Sekolah",
+  laporan: "Laporan & Unduhan",
+  kontak: "Kontak & Bantuan"
+};
 
 function navigate(page) {
   if (!page) return;
+
+  const targetSection = $(`#page-${page}`);
+  if (!targetSection) {
+    console.warn(`Halaman #page-${page} tidak ditemukan.`);
+    return;
+  }
 
   $$(".page").forEach(halaman => {
     halaman.classList.toggle("active", halaman.id === `page-${page}`);
@@ -321,8 +326,12 @@ function navigate(page) {
     tombol.classList.toggle("active", tombol.dataset.page === page);
   });
 
-  const active = $(`.nav-link[data-page="${page}"]`);
-  setText("#crumb", active ? active.textContent.trim() : "Beranda");
+  const activeLink = $(`.nav-link[data-page="${page}"]`);
+  const crumbText = activeLink
+    ? activeLink.textContent.replace(/^[^\w\s]+/, "").trim()
+    : JUDUL_HALAMAN[page] || "Beranda";
+
+  setText("#crumb", crumbText);
 
   const sidebar = $("#sidebar");
   if (sidebar) sidebar.classList.remove("open");
@@ -330,33 +339,101 @@ function navigate(page) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function bindNavigation() {
-  $$("[data-page]").forEach(tombol => {
-    on(tombol, "click", event => {
-      event.preventDefault();
-      navigate(tombol.dataset.page);
-    });
-  });
+document.addEventListener("click", event => {
+  const sidebar = $("#sidebar");
+  const mobileBtn = $("#mobileMenu");
 
-  $$("[data-goto]").forEach(tombol => {
-    on(tombol, "click", () => {
-      navigate(tombol.dataset.goto);
-    });
-  });
+  // 1. Klik menu navbar ([data-page])
+  const pageTrigger = event.target.closest("[data-page]");
+  if (pageTrigger) {
+    event.preventDefault();
+    navigate(pageTrigger.dataset.page);
+    return;
+  }
 
-  on("#mobileMenu", "click", () => {
-    const sidebar = $("#sidebar");
+  // 2. Klik tombol pintasan ([data-goto])
+  const gotoTrigger = event.target.closest("[data-goto]");
+  if (gotoTrigger) {
+    event.preventDefault();
+    navigate(gotoTrigger.dataset.goto);
+    return;
+  }
+
+  // 3. Klik tombol hamburger mobile (#mobileMenu)
+  if (event.target.closest("#mobileMenu")) {
+    event.stopPropagation();
     if (sidebar) sidebar.classList.toggle("open");
-  });
+    return;
+  }
 
-  on("#themeToggle", "click", () => {
+  // 4. Klik tombol dark mode (#themeToggle)
+  if (event.target.closest("#themeToggle")) {
     document.body.classList.toggle("dark");
     setText(
       "#themeToggle",
       document.body.classList.contains("dark") ? "☾" : "☼"
     );
-  });
-}
+    return;
+  }
+
+  // 5. Klik tombol Detail Sekolah ([data-detail])
+  const detailTrigger = event.target.closest("[data-detail]");
+  if (detailTrigger) {
+    showDetail(Number(detailTrigger.dataset.detail));
+    return;
+  }
+
+  // 6. Klik tombol tutup modal atau area luar modal
+  if (
+    event.target.closest("#closeModal") ||
+    event.target.closest("#closeModalBottom") ||
+    event.target.id === "detailModal"
+  ) {
+    closeModal();
+    return;
+  }
+
+  // 7. Klik tombol reset filter
+  if (event.target.closest("#resetFilters")) {
+    const searchInput = $("#schoolSearch");
+    const levelSelect = $("#levelFilter");
+    const accSelect = $("#accreditationFilter");
+
+    if (searchInput) searchInput.value = "";
+    if (levelSelect) levelSelect.value = "";
+    if (accSelect) accSelect.value = "";
+
+    renderSchools();
+    return;
+  }
+
+  // 8. Klik tombol unduh CSV
+  if (
+    event.target.closest("#exportSchools") ||
+    event.target.closest("#reportSchools")
+  ) {
+    exportSchools();
+    return;
+  }
+
+  if (
+    event.target.closest("#downloadSummary") ||
+    event.target.closest("#reportSummary")
+  ) {
+    exportSummary();
+    return;
+  }
+
+  // 9. Tutup sidebar mobile jika klik di luar sidebar
+  if (
+    sidebar &&
+    sidebar.classList.contains("open") &&
+    !sidebar.contains(event.target) &&
+    (!mobileBtn || !mobileBtn.contains(event.target))
+  ) {
+    sidebar.classList.remove("open");
+  }
+});
 
 // ======================================
 // GRAFIK DAN STATISTIK
@@ -459,7 +536,7 @@ function renderSchools() {
         </td>
         <td><b>${fmt(sekolah.total)}</b></td>
         <td>
-          <button class="detail-button" data-detail="${sekolah.index}">
+          <button type="button" class="detail-button" data-detail="${sekolah.index}">
             Detail ↗
           </button>
         </td>
@@ -468,30 +545,6 @@ function renderSchools() {
       )
       .join("")
   );
-
-  $$("#schoolTable [data-detail]").forEach(tombol => {
-    on(tombol, "click", () => {
-      showDetail(Number(tombol.dataset.detail));
-    });
-  });
-}
-
-function bindFilters() {
-  on("#schoolSearch", "input", renderSchools);
-  on("#levelFilter", "change", renderSchools);
-  on("#accreditationFilter", "change", renderSchools);
-
-  on("#resetFilters", "click", () => {
-    const searchInput = $("#schoolSearch");
-    const levelSelect = $("#levelFilter");
-    const accSelect = $("#accreditationFilter");
-
-    if (searchInput) searchInput.value = "";
-    if (levelSelect) levelSelect.value = "";
-    if (accSelect) accSelect.value = "";
-
-    renderSchools();
-  });
 }
 
 // ======================================
@@ -548,22 +601,11 @@ function closeModal() {
   if (modal) modal.hidden = true;
 }
 
-function bindModal() {
-  on("#closeModal", "click", closeModal);
-  on("#closeModalBottom", "click", closeModal);
-
-  on("#detailModal", "click", event => {
-    if (event.target && event.target.id === "detailModal") {
-      closeModal();
-    }
-  });
-
-  on(document, "keydown", event => {
-    if (event.key === "Escape") {
-      closeModal();
-    }
-  });
-}
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeModal();
+  }
+});
 
 // ======================================
 // EKSPOR DATA KE CSV
@@ -656,20 +698,27 @@ function exportSummary() {
   downloadCSV("ringkasan-statistik-edudata.csv", ["Indikator", "Jumlah"], rows);
 }
 
-function bindExports() {
-  on("#exportSchools", "click", exportSchools);
-  on("#reportSchools", "click", exportSchools);
-  on("#downloadSummary", "click", exportSummary);
-  on("#reportSummary", "click", exportSummary);
-}
-
 // ======================================
-// FORMULIR KONTAK & TANGGAL
+// EVENT INPUT & SUBMIT
 // ======================================
 
-function bindContactAndDate() {
-  const form = $("#contactForm");
-  on(form, "submit", event => {
+document.addEventListener("input", event => {
+  if (event.target.id === "schoolSearch") {
+    renderSchools();
+  }
+});
+
+document.addEventListener("change", event => {
+  if (
+    event.target.id === "levelFilter" ||
+    event.target.id === "accreditationFilter"
+  ) {
+    renderSchools();
+  }
+});
+
+document.addEventListener("submit", event => {
+  if (event.target.id === "contactForm") {
     event.preventDefault();
     const nameInput = $("#contactName");
     const nama = nameInput ? nameInput.value : "";
@@ -679,11 +728,15 @@ function bindContactAndDate() {
       `Terima kasih, ${nama}. Pesan simulasi berhasil dicatat di halaman ini.`
     );
 
-    if (form && typeof form.reset === "function") {
-      form.reset();
-    }
-  });
+    event.target.reset();
+  }
+});
 
+// ======================================
+// INISIALISASI APLIKASI
+// ======================================
+
+function initApp() {
   setText(
     "#todayText",
     new Intl.DateTimeFormat("id-ID", {
@@ -693,19 +746,8 @@ function bindContactAndDate() {
       year: "numeric"
     }).format(new Date())
   );
-}
 
-// ======================================
-// JALANKAN APLIKASI
-// ======================================
-
-function initApp() {
   renderPenyusun();
-  bindNavigation();
-  bindFilters();
-  bindModal();
-  bindExports();
-  bindContactAndDate();
   renderChart();
   renderSchools();
 }
