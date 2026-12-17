@@ -297,8 +297,24 @@ function renderPenyusun() {
 }
 
 // ======================================
-// NAVIGASI HALAMAN & MENU LAYANAN
+// NAVIGASI HALAMAN & SIDEBAR RESPONSIF
 // ======================================
+
+function toggleSidebar(forceState) {
+  const sidebar = $("#sidebar");
+  const backdrop = $("#sidebarBackdrop");
+  if (!sidebar) return;
+
+  const isOpen =
+    typeof forceState === "boolean"
+      ? forceState
+      : !sidebar.classList.contains("open");
+
+  sidebar.classList.toggle("open", isOpen);
+  if (backdrop) backdrop.classList.toggle("active", isOpen);
+  document.body.style.overflow =
+    isOpen && window.innerWidth <= 850 ? "hidden" : "";
+}
 
 function navigate(page) {
   if (!page) return;
@@ -328,11 +344,65 @@ function navigate(page) {
     : "Beranda";
 
   setText("#crumb", crumbText);
-
-  const sidebar = $("#sidebar");
-  if (sidebar) sidebar.classList.remove("open");
+  toggleSidebar(false);
 
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ======================================
+// MODE GUEST KONTAK & BANTUAN
+// ======================================
+
+let isGuestMode = false;
+
+function setGuestMode(active) {
+  isGuestMode = Boolean(active);
+
+  const identityBox = $("#guestIdentityFields");
+  const nameInput = $("#contactName");
+  const emailInput = $("#contactEmail");
+  const toggleBtn = $("#guestModeToggle");
+  const statusText = $("#guestStatusText");
+  const submitBtn = $("#contactSubmitBtn");
+
+  if (identityBox) {
+    identityBox.classList.toggle("is-guest", isGuestMode);
+  }
+
+  if (nameInput) {
+    nameInput.required = !isGuestMode;
+    if (isGuestMode) {
+      nameInput.value = "Guest (Tamu)";
+    } else if (nameInput.value === "Guest (Tamu)") {
+      nameInput.value = "";
+    }
+  }
+
+  if (emailInput) {
+    emailInput.required = !isGuestMode;
+    if (isGuestMode) {
+      emailInput.value = "guest@edudata.local";
+    } else if (emailInput.value === "guest@edudata.local") {
+      emailInput.value = "";
+    }
+  }
+
+  setText(
+    statusText,
+    isGuestMode
+      ? "Mode Guest aktif — mengirim sebagai Guest (Tamu) tanpa isi identitas."
+      : "Mode Lengkap aktif — isi nama & email Anda."
+  );
+
+  setText(
+    toggleBtn,
+    isGuestMode ? "Keluar Mode Guest" : "Masuk Mode Guest"
+  );
+
+  setText(
+    submitBtn,
+    isGuestMode ? "Kirim sebagai Guest →" : "Kirim pesan →"
+  );
 }
 
 // ======================================
@@ -493,12 +563,19 @@ function showDetail(index) {
   );
 
   const modal = $("#detailModal");
-  if (modal) modal.hidden = false;
+  if (modal) {
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
 }
 
 function closeModal() {
   const modal = $("#detailModal");
   if (modal) modal.hidden = true;
+  const sidebar = $("#sidebar");
+  if (!sidebar || !sidebar.classList.contains("open")) {
+    document.body.style.overflow = "";
+  }
 }
 
 // ======================================
@@ -617,9 +694,19 @@ document.addEventListener("click", event => {
     return;
   }
 
+  if (target.closest("#guestModeToggle")) {
+    setGuestMode(!isGuestMode);
+    return;
+  }
+
   if (target.closest("#mobileMenu")) {
     event.stopPropagation();
-    if (sidebar) sidebar.classList.toggle("open");
+    toggleSidebar();
+    return;
+  }
+
+  if (target.id === "sidebarBackdrop") {
+    toggleSidebar(false);
     return;
   }
 
@@ -682,7 +769,7 @@ document.addEventListener("click", event => {
     !sidebar.contains(target) &&
     (!mobileBtn || !mobileBtn.contains(target))
   ) {
-    sidebar.classList.remove("open");
+    toggleSidebar(false);
   }
 });
 
@@ -706,15 +793,28 @@ document.addEventListener("submit", event => {
   if (event.target && event.target.id === "contactForm") {
     event.preventDefault();
     const nameInput = $("#contactName");
-    const nama = nameInput ? nameInput.value : "";
+    const emailInput = $("#contactEmail");
+    const topicSelect = $("#contactTopic");
+
+    const nama = isGuestMode
+      ? "Guest (Tamu)"
+      : (nameInput && nameInput.value.trim()) || "Pengguna";
+    const email = isGuestMode
+      ? "guest@edudata.local"
+      : (emailInput && emailInput.value.trim()) || "-";
+    const topik = (topicSelect && topicSelect.value) || "Pertanyaan umum";
 
     setText(
       "#formFeedback",
-      `Terima kasih, ${nama}. Pesan simulasi berhasil dicatat di halaman ini.`
+      `Terima kasih, ${nama} (${email}). Pesan topik "${topik}" berhasil dicatat di halaman ini.`
     );
 
     if (typeof event.target.reset === "function") {
       event.target.reset();
+    }
+
+    if (isGuestMode) {
+      setGuestMode(true);
     }
   }
 });
@@ -722,6 +822,13 @@ document.addEventListener("submit", event => {
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     closeModal();
+    toggleSidebar(false);
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 850) {
+    toggleSidebar(false);
   }
 });
 
@@ -741,6 +848,7 @@ function initApp() {
   );
 
   renderPenyusun();
+  setGuestMode(false);
   renderChart();
   renderSchools();
 }
