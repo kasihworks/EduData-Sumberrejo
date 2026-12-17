@@ -251,28 +251,46 @@ const toNum = val => {
 
 const fmt = angka => toNum(angka).toLocaleString("id-ID");
 
-const totalSiswa = DATA_SEKOLAH.reduce(
-  (total, s) => total + toNum(s.laki) + toNum(s.perempuan),
-  0
-);
+function getStatistik() {
+  const list = Array.isArray(DATA_SEKOLAH) ? DATA_SEKOLAH : [];
+  const totalSekolah = list.length;
+  const totalLaki = list.reduce((sum, s) => sum + toNum(s && s.laki), 0);
+  const totalPerempuan = list.reduce((sum, s) => sum + toNum(s && s.perempuan), 0);
+  const totalSiswa = totalLaki + totalPerempuan;
+  const totalGuru = list.reduce((sum, s) => sum + toNum(s && s.guru), 0);
+  const rataSiswa = totalSekolah > 0 ? Math.round(totalSiswa / totalSekolah) : 0;
 
-const totalLaki = DATA_SEKOLAH.reduce(
-  (total, s) => total + toNum(s.laki),
-  0
-);
+  const jenjangCounts = ["SMA", "SMK", "MA"].map(jenjang => ({
+    jenjang,
+    jumlah: list.filter(s => s.jenjang === jenjang).length
+  }));
 
-const totalPerempuan = DATA_SEKOLAH.reduce(
-  (total, s) => total + toNum(s.perempuan),
-  0
-);
+  const accCounts = {
+    A: list.filter(s => s.akreditasi === "A").length,
+    B: list.filter(s => s.akreditasi === "B").length,
+    C: list.filter(s => s.akreditasi === "C").length
+  };
 
-const totalGuru = DATA_SEKOLAH.reduce(
-  (total, s) => total + toNum(s.guru),
-  0
-);
+  const persenLaki = totalSiswa > 0 ? (totalLaki / totalSiswa) * 100 : 50;
+  const persenPerempuan = totalSiswa > 0 ? (totalPerempuan / totalSiswa) * 100 : 50;
+
+  return {
+    list,
+    totalSekolah,
+    totalLaki,
+    totalPerempuan,
+    totalSiswa,
+    totalGuru,
+    rataSiswa,
+    jenjangCounts,
+    accCounts,
+    persenLaki,
+    persenPerempuan
+  };
+}
 
 // ======================================
-// IDENTITAS PENYUSUN
+// IDENTITAS PENYUSUN & RINGKASAN ANGKA
 // ======================================
 
 function renderPenyusun() {
@@ -292,6 +310,73 @@ function renderPenyusun() {
       <div><span>NIM</span><strong>${IDENTITAS_PENYUSUN.nim}</strong></div>
       <div><span>Program Studi</span><strong>${IDENTITAS_PENYUSUN.prodi}</strong></div>
       <div><span>Instansi</span><strong>${IDENTITAS_PENYUSUN.instansi}</strong></div>
+    `
+  );
+}
+
+function renderRingkasanAngka() {
+  const st = getStatistik();
+  const fmtID = num => num.toLocaleString("id-ID", { maximumFractionDigits: 1 });
+
+  setText("#statTotalSchools", fmt(st.totalSekolah));
+  setText("#statTotalSchoolsSub", `${fmt(st.totalSekolah)} sekolah`);
+  setText("#statTotalStudents", fmt(st.totalSiswa));
+  setText("#statMaleSub", `${fmt(st.totalLaki)} laki-laki`);
+  setText("#statFemaleSub", `${fmt(st.totalPerempuan)} perempuan`);
+  setText("#statTotalTeachers", fmt(st.totalGuru));
+  setText("#statAccA", fmt(st.accCounts.A));
+
+  setText("#donutTotalText", fmt(st.totalSiswa));
+  setText("#legendMaleVal", fmt(st.totalLaki));
+  setText("#legendMalePct", `${fmtID(st.persenLaki)}%`);
+  setText("#legendFemaleVal", fmt(st.totalPerempuan));
+  setText("#legendFemalePct", `${fmtID(st.persenPerempuan)}%`);
+
+  setHtml(
+    "#homeLevelBars",
+    st.jenjangCounts
+      .map(item => {
+        const pct = st.totalSekolah > 0 ? (item.jumlah / st.totalSekolah) * 100 : 0;
+        return `
+          <div class="level-row">
+            <div><span>${item.jenjang}</span><b>${item.jumlah} sekolah</b></div>
+            <div class="bar-track"><i style="width:${pct}%"></i></div>
+          </div>
+        `;
+      })
+      .join("")
+  );
+
+  setText("#bannerSchools", fmt(st.totalSekolah));
+  setText("#bannerStudents", fmt(st.totalSiswa));
+  setText("#bannerTeachers", fmt(st.totalGuru));
+
+  setText("#dashSchools", fmt(st.totalSekolah));
+  setText("#dashStudents", fmt(st.totalSiswa));
+  setText("#dashTeachers", fmt(st.totalGuru));
+  setText("#dashAvg", fmt(st.rataSiswa));
+  setText("#accTotalNum", fmt(st.totalSekolah));
+
+  setHtml(
+    "#accBreakdown",
+    `
+      <div><i class="acc-a"></i><span>Akreditasi A</span><b>${st.accCounts.A}</b></div>
+      <div><i class="acc-b"></i><span>Akreditasi B</span><b>${st.accCounts.B}</b></div>
+      <div><i class="acc-c"></i><span>Akreditasi C</span><b>${st.accCounts.C}</b></div>
+    `
+  );
+
+  setHtml(
+    "#genderComparison",
+    `
+      <div class="comparison-item">
+        <div class="comparison-label"><span>Laki-laki</span><b>${fmt(st.totalLaki)}</b></div>
+        <div class="bar-track tall"><i class="male-fill" style="width:${st.persenLaki}%"></i></div>
+      </div>
+      <div class="comparison-item">
+        <div class="comparison-label"><span>Perempuan</span><b>${fmt(st.totalPerempuan)}</b></div>
+        <div class="bar-track tall"><i class="female-fill" style="width:${st.persenPerempuan}%"></i></div>
+      </div>
     `
   );
 }
@@ -410,15 +495,12 @@ function setGuestMode(active) {
 // ======================================
 
 function renderChart() {
-  const totalData = DATA_SEKOLAH.length || 1;
-  const jumlahJenjang = ["SMA", "SMK", "MA"].map(jenjang => ({
-    jenjang,
-    jumlah: DATA_SEKOLAH.filter(s => s.jenjang === jenjang).length
-  }));
+  const st = getStatistik();
+  const totalData = st.totalSekolah || 1;
 
   setHtml(
     "#levelChart",
-    jumlahJenjang
+    st.jenjangCounts
       .map(
         item => `
       <div class="hbar-row">
@@ -434,12 +516,11 @@ function renderChart() {
   );
 
   const donut = $("#genderDonut");
-  if (donut && totalSiswa > 0) {
-    const persenLaki = (totalLaki / totalSiswa) * 100;
+  if (donut && st.totalSiswa > 0) {
     donut.style.background = `
       conic-gradient(
-        #247d6c 0 ${persenLaki}%,
-        #e7bb58 ${persenLaki}% 100%
+        #247d6c 0 ${st.persenLaki}%,
+        #e7bb58 ${st.persenLaki}% 100%
       )
     `;
   }
@@ -644,26 +725,20 @@ function exportSchools() {
 }
 
 function exportSummary() {
-  const jumlahSMA = DATA_SEKOLAH.filter(s => s.jenjang === "SMA").length;
-  const jumlahSMK = DATA_SEKOLAH.filter(s => s.jenjang === "SMK").length;
-  const jumlahMA = DATA_SEKOLAH.filter(s => s.jenjang === "MA").length;
-
-  const jumlahA = DATA_SEKOLAH.filter(s => s.akreditasi === "A").length;
-  const jumlahB = DATA_SEKOLAH.filter(s => s.akreditasi === "B").length;
-  const jumlahC = DATA_SEKOLAH.filter(s => s.akreditasi === "C").length;
+  const st = getStatistik();
 
   const rows = [
-    ["Total sekolah", DATA_SEKOLAH.length],
-    ["Total siswa", totalSiswa],
-    ["Siswa laki-laki", totalLaki],
-    ["Siswa perempuan", totalPerempuan],
-    ["Total guru", totalGuru],
-    ["Sekolah SMA", jumlahSMA],
-    ["Sekolah SMK", jumlahSMK],
-    ["Sekolah MA", jumlahMA],
-    ["Akreditasi A", jumlahA],
-    ["Akreditasi B", jumlahB],
-    ["Akreditasi C", jumlahC]
+    ["Total sekolah", st.totalSekolah],
+    ["Total siswa", st.totalSiswa],
+    ["Siswa laki-laki", st.totalLaki],
+    ["Siswa perempuan", st.totalPerempuan],
+    ["Total guru", st.totalGuru],
+    ["Sekolah SMA", st.jenjangCounts[0]?.jumlah ?? 0],
+    ["Sekolah SMK", st.jenjangCounts[1]?.jumlah ?? 0],
+    ["Sekolah MA", st.jenjangCounts[2]?.jumlah ?? 0],
+    ["Akreditasi A", st.accCounts.A],
+    ["Akreditasi B", st.accCounts.B],
+    ["Akreditasi C", st.accCounts.C]
   ];
 
   downloadCSV("ringkasan-statistik-edudata.csv", ["Indikator", "Jumlah"], rows);
@@ -848,6 +923,7 @@ function initApp() {
   );
 
   renderPenyusun();
+  renderRingkasanAngka();
   setGuestMode(false);
   renderChart();
   renderSchools();
