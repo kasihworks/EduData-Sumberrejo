@@ -297,39 +297,35 @@ function renderPenyusun() {
 }
 
 // ======================================
-// NAVIGASI HALAMAN & NAVBAR (EVENT DELEGATION)
+// NAVIGASI HALAMAN & MENU LAYANAN
 // ======================================
-
-const JUDUL_HALAMAN = {
-  beranda: "Beranda",
-  profil: "Profil Platform",
-  dashboard: "Dashboard Statistik",
-  sekolah: "Data Sekolah",
-  laporan: "Laporan & Unduhan",
-  kontak: "Kontak & Bantuan"
-};
 
 function navigate(page) {
   if (!page) return;
 
-  const targetSection = $(`#page-${page}`);
+  const cleanPage = String(page).replace(/^page-/, "").trim();
+  const targetSection = $(`#page-${cleanPage}`);
+
   if (!targetSection) {
-    console.warn(`Halaman #page-${page} tidak ditemukan.`);
+    console.warn(`Halaman #page-${cleanPage} tidak ditemukan.`);
     return;
   }
 
   $$(".page").forEach(halaman => {
-    halaman.classList.toggle("active", halaman.id === `page-${page}`);
+    halaman.classList.toggle("active", halaman.id === `page-${cleanPage}`);
   });
 
   $$(".nav-link").forEach(tombol => {
-    tombol.classList.toggle("active", tombol.dataset.page === page);
+    tombol.classList.toggle("active", tombol.dataset.page === cleanPage);
   });
 
-  const activeLink = $(`.nav-link[data-page="${page}"]`);
-  const crumbText = activeLink
-    ? activeLink.textContent.replace(/^[^\w\s]+/, "").trim()
-    : JUDUL_HALAMAN[page] || "Beranda";
+  const activeLink = $(`.nav-link[data-page="${cleanPage}"]`);
+  const labelEl = activeLink ? $("span:last-child", activeLink) : null;
+  const crumbText = labelEl
+    ? labelEl.textContent.trim()
+    : activeLink
+    ? activeLink.textContent.trim()
+    : "Beranda";
 
   setText("#crumb", crumbText);
 
@@ -338,102 +334,6 @@ function navigate(page) {
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
-document.addEventListener("click", event => {
-  const sidebar = $("#sidebar");
-  const mobileBtn = $("#mobileMenu");
-
-  // 1. Klik menu navbar ([data-page])
-  const pageTrigger = event.target.closest("[data-page]");
-  if (pageTrigger) {
-    event.preventDefault();
-    navigate(pageTrigger.dataset.page);
-    return;
-  }
-
-  // 2. Klik tombol pintasan ([data-goto])
-  const gotoTrigger = event.target.closest("[data-goto]");
-  if (gotoTrigger) {
-    event.preventDefault();
-    navigate(gotoTrigger.dataset.goto);
-    return;
-  }
-
-  // 3. Klik tombol hamburger mobile (#mobileMenu)
-  if (event.target.closest("#mobileMenu")) {
-    event.stopPropagation();
-    if (sidebar) sidebar.classList.toggle("open");
-    return;
-  }
-
-  // 4. Klik tombol dark mode (#themeToggle)
-  if (event.target.closest("#themeToggle")) {
-    document.body.classList.toggle("dark");
-    setText(
-      "#themeToggle",
-      document.body.classList.contains("dark") ? "☾" : "☼"
-    );
-    return;
-  }
-
-  // 5. Klik tombol Detail Sekolah ([data-detail])
-  const detailTrigger = event.target.closest("[data-detail]");
-  if (detailTrigger) {
-    showDetail(Number(detailTrigger.dataset.detail));
-    return;
-  }
-
-  // 6. Klik tombol tutup modal atau area luar modal
-  if (
-    event.target.closest("#closeModal") ||
-    event.target.closest("#closeModalBottom") ||
-    event.target.id === "detailModal"
-  ) {
-    closeModal();
-    return;
-  }
-
-  // 7. Klik tombol reset filter
-  if (event.target.closest("#resetFilters")) {
-    const searchInput = $("#schoolSearch");
-    const levelSelect = $("#levelFilter");
-    const accSelect = $("#accreditationFilter");
-
-    if (searchInput) searchInput.value = "";
-    if (levelSelect) levelSelect.value = "";
-    if (accSelect) accSelect.value = "";
-
-    renderSchools();
-    return;
-  }
-
-  // 8. Klik tombol unduh CSV
-  if (
-    event.target.closest("#exportSchools") ||
-    event.target.closest("#reportSchools")
-  ) {
-    exportSchools();
-    return;
-  }
-
-  if (
-    event.target.closest("#downloadSummary") ||
-    event.target.closest("#reportSummary")
-  ) {
-    exportSummary();
-    return;
-  }
-
-  // 9. Tutup sidebar mobile jika klik di luar sidebar
-  if (
-    sidebar &&
-    sidebar.classList.contains("open") &&
-    !sidebar.contains(event.target) &&
-    (!mobileBtn || !mobileBtn.contains(event.target))
-  ) {
-    sidebar.classList.remove("open");
-  }
-});
 
 // ======================================
 // GRAFIK DAN STATISTIK
@@ -601,12 +501,6 @@ function closeModal() {
   if (modal) modal.hidden = true;
 }
 
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closeModal();
-  }
-});
-
 // ======================================
 // EKSPOR DATA KE CSV
 // ======================================
@@ -699,26 +593,117 @@ function exportSummary() {
 }
 
 // ======================================
-// EVENT INPUT & SUBMIT
+// EVENT LISTENERS GLOBAL
 // ======================================
 
+document.addEventListener("click", event => {
+  const target = event.target;
+  if (!target || typeof target.closest !== "function") return;
+
+  const sidebar = $("#sidebar");
+  const mobileBtn = $("#mobileMenu");
+
+  const pageTrigger = target.closest("[data-page]");
+  if (pageTrigger) {
+    event.preventDefault();
+    navigate(pageTrigger.dataset.page);
+    return;
+  }
+
+  const gotoTrigger = target.closest("[data-goto]");
+  if (gotoTrigger) {
+    event.preventDefault();
+    navigate(gotoTrigger.dataset.goto);
+    return;
+  }
+
+  if (target.closest("#mobileMenu")) {
+    event.stopPropagation();
+    if (sidebar) sidebar.classList.toggle("open");
+    return;
+  }
+
+  if (target.closest("#themeToggle")) {
+    document.body.classList.toggle("dark");
+    setText(
+      "#themeToggle",
+      document.body.classList.contains("dark") ? "☾" : "☼"
+    );
+    return;
+  }
+
+  const detailTrigger = target.closest("[data-detail]");
+  if (detailTrigger) {
+    showDetail(Number(detailTrigger.dataset.detail));
+    return;
+  }
+
+  if (
+    target.closest("#closeModal") ||
+    target.closest("#closeModalBottom") ||
+    target.id === "detailModal"
+  ) {
+    closeModal();
+    return;
+  }
+
+  if (target.closest("#resetFilters")) {
+    const searchInput = $("#schoolSearch");
+    const levelSelect = $("#levelFilter");
+    const accSelect = $("#accreditationFilter");
+
+    if (searchInput) searchInput.value = "";
+    if (levelSelect) levelSelect.value = "";
+    if (accSelect) accSelect.value = "";
+
+    renderSchools();
+    return;
+  }
+
+  if (
+    target.closest("#exportSchools") ||
+    target.closest("#reportSchools")
+  ) {
+    exportSchools();
+    return;
+  }
+
+  if (
+    target.closest("#downloadSummary") ||
+    target.closest("#reportSummary")
+  ) {
+    exportSummary();
+    return;
+  }
+
+  if (
+    sidebar &&
+    sidebar.classList.contains("open") &&
+    !sidebar.contains(target) &&
+    (!mobileBtn || !mobileBtn.contains(target))
+  ) {
+    sidebar.classList.remove("open");
+  }
+});
+
 document.addEventListener("input", event => {
-  if (event.target.id === "schoolSearch") {
+  if (event.target && event.target.id === "schoolSearch") {
     renderSchools();
   }
 });
 
 document.addEventListener("change", event => {
   if (
-    event.target.id === "levelFilter" ||
-    event.target.id === "accreditationFilter"
+    event.target &&
+    (event.target.id === "levelFilter" ||
+      event.target.id === "accreditationFilter")
   ) {
     renderSchools();
   }
 });
 
 document.addEventListener("submit", event => {
-  if (event.target.id === "contactForm") {
+  if (event.target && event.target.id === "contactForm") {
     event.preventDefault();
     const nameInput = $("#contactName");
     const nama = nameInput ? nameInput.value : "";
@@ -728,7 +713,15 @@ document.addEventListener("submit", event => {
       `Terima kasih, ${nama}. Pesan simulasi berhasil dicatat di halaman ini.`
     );
 
-    event.target.reset();
+    if (typeof event.target.reset === "function") {
+      event.target.reset();
+    }
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeModal();
   }
 });
 
