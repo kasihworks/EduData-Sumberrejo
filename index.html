@@ -16,7 +16,7 @@
 <div class="app-shell">
 
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#" data-page="beranda">
+    <a class="brand" href="#beranda" data-page="beranda">
       <span class="brand-mark">E<span>D</span></span>
       <span class="brand-copy">
         <strong>EduData</strong>
@@ -26,29 +26,29 @@
 
     <div class="side-label">MENU UTAMA</div>
 
-    <nav class="navigation">
-      <button class="nav-link active" data-page="beranda">
-        <span class="nav-icon">⌂</span>Beranda
+    <nav class="navigation" aria-label="Menu Utama">
+      <button type="button" class="nav-link active" data-page="beranda">
+        <span class="nav-icon">⌂</span><span>Beranda</span>
       </button>
-      <button class="nav-link" data-page="profil">
-        <span class="nav-icon">▤</span>Profil Platform
+      <button type="button" class="nav-link" data-page="profil">
+        <span class="nav-icon">▤</span><span>Profil Platform</span>
       </button>
-      <button class="nav-link" data-page="dashboard">
-        <span class="nav-icon">▦</span>Dashboard Statistik
+      <button type="button" class="nav-link" data-page="dashboard">
+        <span class="nav-icon">▦</span><span>Dashboard Statistik</span>
       </button>
-      <button class="nav-link" data-page="sekolah">
-        <span class="nav-icon">⌂</span>Data Sekolah
+      <button type="button" class="nav-link" data-page="sekolah">
+        <span class="nav-icon">⌂</span><span>Data Sekolah</span>
       </button>
-      <button class="nav-link" data-page="laporan">
-        <span class="nav-icon">▥</span>Laporan & Unduhan
+      <button type="button" class="nav-link" data-page="laporan">
+        <span class="nav-icon">▥</span><span>Laporan & Unduhan</span>
       </button>
     </nav>
 
     <div class="side-label side-label-lower">LAINNYA</div>
 
-    <nav class="navigation">
-      <button class="nav-link" data-page="kontak">
-        <span class="nav-icon">✉</span>Kontak & Bantuan
+    <nav class="navigation" aria-label="Menu Lainnya">
+      <button type="button" class="nav-link" data-page="kontak">
+        <span class="nav-icon">✉</span><span>Kontak & Bantuan</span>
       </button>
     </nav>
 
@@ -74,7 +74,7 @@
 
     <header class="topbar">
       <div class="topbar-left">
-        <button class="icon-button mobile-menu" id="mobileMenu">☰</button>
+        <button type="button" class="icon-button mobile-menu" id="mobileMenu">☰</button>
         <div>
           <div class="breadcrumb">
             Portal Pendidikan <span>/</span> <b id="crumb">Beranda</b>
@@ -85,14 +85,13 @@
 
       <div class="topbar-actions">
         <div class="data-status"><i></i> Dataset lokal aktif</div>
-        <button class="icon-button" id="themeToggle">☼</button>
+        <button type="button" class="icon-button" id="themeToggle">☼</button>
         <div class="top-avatar">KF</div>
       </div>
     </header>
 
     <!-- BERANDA -->
     <section class="page active" id="page-beranda">
-
       <div class="welcome-row">
         <div>
           <div class="eyebrow">
@@ -213,7 +212,7 @@
             </div>
           </div>
 
-          <button class="text-link" data-goto="dashboard">
+          <button type="button" class="text-link" data-goto="dashboard">
             Lihat analisis lengkap →
           </button>
         </article>
@@ -224,25 +223,25 @@
           <span class="eyebrow">JELAJAHI DATA</span>
           <h2>Informasi dalam satu tempat</h2>
         </div>
-        <button class="text-link" data-goto="sekolah">Lihat semua sekolah →</button>
+        <button type="button" class="text-link" data-goto="sekolah">Lihat semua sekolah →</button>
       </div>
 
       <div class="feature-grid">
-        <button class="feature-card" data-goto="sekolah">
+        <button type="button" class="feature-card" data-goto="sekolah">
           <span class="feature-icon mint">⌂</span>
           <strong>Direktori Sekolah</strong>
           <p>Temukan sekolah berdasarkan nama, jenjang, desa, atau akreditasi.</p>
           <span class="feature-arrow">↗</span>
         </button>
 
-        <button class="feature-card" data-goto="dashboard">
+        <button type="button" class="feature-card" data-goto="dashboard">
           <span class="feature-icon blue">▥</span>
           <strong>Statistik Pendidikan</strong>
           <p>Pahami ringkasan jumlah peserta didik dan tenaga pendidik.</p>
           <span class="feature-arrow">↗</span>
         </button>
 
-        <button class="feature-card" data-goto="laporan">
+        <button type="button" class="feature-card" data-goto="laporan">
           <span class="feature-icon gold">⇩</span>
           <strong>Unduh Laporan</strong>
           <p>Ekspor daftar sekolah dan rekap data untuk kebutuhan tugas.</p>
@@ -258,7 +257,6 @@
 
     <!-- COMPANY PROFILE -->
     <section class="page" id="page-profil">
-
       <div class="company-cover">
         <div class="company-cover-content">
           <span class="company-label">COMPANY PROFILE</span>
@@ -268,10 +266,10 @@
             secara terstruktur, informatif, dan mudah diakses.
           </p>
           <div class="company-cover-buttons">
-            <button class="company-btn" data-goto="sekolah">
+            <button type="button" class="company-btn" data-goto="sekolah">
               Jelajahi Data Sekolah →
             </button>
-            <button class="company-btn-outline" data-goto="kontak">
+            <button type="button" class="company-btn-outline" data-goto="kontak">
               Hubungi Kami
             </button>
           </div>
@@ -450,7 +448,7 @@
           EduData Sumberrejo menjadi langkah pemanfaatan teknologi digital
           untuk mengenal dan memahami informasi pendidikan dengan lebih mudah.
         </p>
-        <button class="company-btn" data-goto="sekolah">
+        <button type="button" class="company-btn" data-goto="sekolah">
           Mulai Jelajahi Platform →
         </button>
       </div>
@@ -470,7 +468,7 @@
           <h1>Dashboard <em>Statistik</em></h1>
           <p class="lead">Ringkasan dan perbandingan data pendidikan dari 14 sekolah.</p>
         </div>
-        <button class="primary-button" id="downloadSummary">⇩ Unduh ringkasan</button>
+        <button type="button" class="primary-button" id="downloadSummary">⇩ Unduh ringkasan</button>
       </div>
 
       <div class="quick-stats compact-stats">
@@ -557,7 +555,7 @@
           <h1>Data <em>Sekolah</em></h1>
           <p class="lead">Cari dan telusuri profil sekolah yang tersedia dalam dataset.</p>
         </div>
-        <button class="primary-button" id="exportSchools">⇩ Ekspor CSV</button>
+        <button type="button" class="primary-button" id="exportSchools">⇩ Ekspor CSV</button>
       </div>
 
       <div class="panel directory-panel">
@@ -585,7 +583,7 @@
 
         <div class="table-meta">
           <span id="resultCount">Menampilkan 14 sekolah</span>
-          <button class="clear-filter" id="resetFilters">Atur ulang filter</button>
+          <button type="button" class="clear-filter" id="resetFilters">Atur ulang filter</button>
         </div>
 
         <div class="table-scroll">
@@ -637,7 +635,7 @@
             Berisi nama sekolah, NPSN, jenjang, status, alamat, desa,
             akreditasi, jumlah siswa, dan jumlah guru.
           </p>
-          <button class="primary-button full-button" id="reportSchools">
+          <button type="button" class="primary-button full-button" id="reportSchools">
             Unduh data sekolah →
           </button>
         </article>
@@ -650,7 +648,7 @@
             Berisi total sekolah, peserta didik, guru, komposisi jenis
             kelamin, jenjang, dan akreditasi.
           </p>
-          <button class="secondary-button full-button" id="reportSummary">
+          <button type="button" class="secondary-button full-button" id="reportSummary">
             Unduh ringkasan →
           </button>
         </article>
@@ -728,7 +726,7 @@
           <label>Pesan
             <textarea required id="contactMessage" rows="5" placeholder="Tuliskan pesan Anda..."></textarea>
           </label>
-          <button class="primary-button full-button" type="submit">Kirim pesan →</button>
+          <button type="submit" class="primary-button full-button">Kirim pesan →</button>
           <p class="form-feedback" id="formFeedback" aria-live="polite"></p>
         </form>
       </div>
@@ -745,7 +743,7 @@
 <!-- MODAL DETAIL SEKOLAH -->
 <div class="modal-backdrop" id="detailModal" hidden>
   <div class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <button class="modal-close" id="closeModal" aria-label="Tutup">×</button>
+    <button type="button" class="modal-close" id="closeModal" aria-label="Tutup">×</button>
 
     <div class="modal-top">
       <span class="eyebrow">PROFIL SEKOLAH</span>
@@ -761,7 +759,7 @@
     </div>
 
     <div class="detail-list" id="modalDetails"></div>
-    <button class="secondary-button full-button" id="closeModalBottom">Tutup detail</button>
+    <button type="button" class="secondary-button full-button" id="closeModalBottom">Tutup detail</button>
   </div>
 </div>
 
